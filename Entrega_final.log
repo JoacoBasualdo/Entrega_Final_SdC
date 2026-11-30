@@ -1,10 +1,10 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex 2026.9.8)  27 NOV 2026 12:20
+This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex 2026.9.8)  30 NOV 2026 10:13
 entering extended mode
  restricted \write18 enabled.
  file:line:error style messages enabled.
  %&-line parsing enabled.
-**c:/Users/facun/OneDrive/Documentos/GitHub/Entrega_Final_SdC/Entrega_final.tex
-(c:/Users/facun/OneDrive/Documentos/GitHub/Entrega_Final_SdC/Entrega_final.tex
+**"c:/Users/Joaquin Basualdo/Desktop/ITBA/4to 1er cuatri/Sistemas de Control/Entega final/Entrega_final.tex"
+(c:/Users/Joaquin Basualdo/Desktop/ITBA/4to 1er cuatri/Sistemas de Control/Entega final/Entrega_final.tex
 LaTeX2e <2026-06-01>
 L3 programming layer <2026-08-10>
 (c:/texlive/2026/texmf-dist/tex/latex/base/article.cls
@@ -477,29 +477,89 @@ File: Imagenes/Ej1.png Graphic file (type png)
 <use Imagenes/Ej1.png>
 Package pdftex.def Info: Imagenes/Ej1.png  used on input line 93.
 (pdftex.def)             Requested size: 426.79134pt x 270.2179pt.
- [2 <./Imagenes/Ej1.png>] [3] [4
+ [2 <./Imagenes/Ej1.png>] [3]
+<Imagenes/Simulacion1.png, id=28, 889.82437pt x 490.83376pt>
+File: Imagenes/Simulacion1.png Graphic file (type png)
+<use Imagenes/Simulacion1.png>
+Package pdftex.def Info: Imagenes/Simulacion1.png  used on input line 199.
+(pdftex.def)             Requested size: 426.79134pt x 235.41777pt.
+<Imagenes/Ej2.png, id=29, 812.28468pt x 72.27pt>
+File: Imagenes/Ej2.png Graphic file (type png)
+<use Imagenes/Ej2.png>
+Package pdftex.def Info: Imagenes/Ej2.png  used on input line 209.
+(pdftex.def)             Requested size: 426.79134pt x 37.97208pt.
+ [4 <./Imagenes/Simulacion1.png> <./Imagenes/Ej2.png>] [5]
+<Imagenes/Sim2.png, id=39, 1434.10782pt x 681.29532pt>
+File: Imagenes/Sim2.png Graphic file (type png)
+<use Imagenes/Sim2.png>
+Package pdftex.def Info: Imagenes/Sim2.png  used on input line 347.
+(pdftex.def)             Requested size: 384.10959pt x 182.476pt.
 
-] [5] [6
 
-] [7] [8
+LaTeX Warning: `h' float specifier changed to `ht'.
 
-] [9] [10]
-<Imagenes/Ej8.png, id=53, 925.056pt x 443.0151pt>
-File: Imagenes/Ej8.png Graphic file (type png)
-<use Imagenes/Ej8.png>
-Package pdftex.def Info: Imagenes/Ej8.png  used on input line 895.
-(pdftex.def)             Requested size: 405.45045pt x 194.1769pt.
- [11 <./Imagenes/Ej8.png>] [12] [13
+<Imagenes/Sim3.png, id=40, 1001.99344pt x 680.5425pt>
+File: Imagenes/Sim3.png Graphic file (type png)
+<use Imagenes/Sim3.png>
+Package pdftex.def Info: Imagenes/Sim3.png  used on input line 362.
+(pdftex.def)             Requested size: 384.10959pt x 260.88298pt.
 
-] [14] [15
+LaTeX Warning: `h' float specifier changed to `ht'.
 
-] [16] [17] [18] [19]
-<Imagenes/Ej10.png, id=84, 715.473pt x 569.7285pt>
-File: Imagenes/Ej10.png Graphic file (type png)
-<use Imagenes/Ej10.png>
-Package pdftex.def Info: Imagenes/Ej10.png  used on input line 1749.
-(pdftex.def)             Requested size: 405.45045pt x 322.85347pt.
- [20] [21 <./Imagenes/Ej10.png>] [22] (./Entrega_final.aux
+<Imagenes/Ej3.png, id=41, 773.13844pt x 67.0003pt>
+File: Imagenes/Ej3.png Graphic file (type png)
+<use Imagenes/Ej3.png>
+Package pdftex.def Info: Imagenes/Ej3.png  used on input line 382.
+(pdftex.def)             Requested size: 426.79134pt x 36.98624pt.
+[6] [7 <./Imagenes/Sim2.png> <./Imagenes/Ej3.png>] [8 <./Imagenes/Sim3.png>] [9]
+<Imagenes/Sim4.png, id=58, 1432.60219pt x 606.76688pt>
+File: Imagenes/Sim4.png Graphic file (type png)
+<use Imagenes/Sim4.png>
+Package pdftex.def Info: Imagenes/Sim4.png  used on input line 538.
+(pdftex.def)             Requested size: 426.79134pt x 180.76305pt.
+
+
+LaTeX Warning: `h' float specifier changed to `ht'.
+
+<Imagenes/Ej4.png, id=59, 448.67625pt x 41.4047pt>
+File: Imagenes/Ej4.png Graphic file (type png)
+<use Imagenes/Ej4.png>
+Package pdftex.def Info: Imagenes/Ej4.png  used on input line 562.
+(pdftex.def)             Requested size: 426.79134pt x 39.38664pt.
+[10 <./Imagenes/Ej4.png>] [11 <./Imagenes/Sim4.png>]
+<Imagenes/Sim5.png, id=68, 1431.84938pt x 687.31781pt>
+File: Imagenes/Sim5.png Graphic file (type png)
+<use Imagenes/Sim5.png>
+Package pdftex.def Info: Imagenes/Sim5.png  used on input line 665.
+(pdftex.def)             Requested size: 384.10959pt x 184.37221pt.
+
+
+LaTeX Warning: `h' float specifier changed to `ht'.
+
+<Imagenes/Ej5.png, id=69, 805.50937pt x 89.58469pt>
+File: Imagenes/Ej5.png Graphic file (type png)
+<use Imagenes/Ej5.png>
+Package pdftex.def Info: Imagenes/Ej5.png  used on input line 686.
+(pdftex.def)             Requested size: 426.79134pt x 47.46597pt.
+[12] [13 <./Imagenes/Sim5.png> <./Imagenes/Ej5.png>] [14]
+<Imagenes/Sim7.png, id=83, 505.89pt x 433.62pt>
+File: Imagenes/Sim7.png Graphic file (type png)
+<use Imagenes/Sim7.png>
+Package pdftex.def Info: Imagenes/Sim7.png  used on input line 839.
+(pdftex.def)             Requested size: 298.75262pt x 256.07838pt.
+ [15] [16 <./Imagenes/Sim7.png>]
+<Imagenes/Sim6.png, id=91, 722.7pt x 361.35pt>
+File: Imagenes/Sim6.png Graphic file (type png)
+<use Imagenes/Sim6.png>
+Package pdftex.def Info: Imagenes/Sim6.png  used on input line 912.
+(pdftex.def)             Requested size: 426.79134pt x 213.39867pt.
+ [17 <./Imagenes/Sim6.png>]
+<Imagenes/Sim8.png, id=96, 722.7pt x 289.08pt>
+File: Imagenes/Sim8.png Graphic file (type png)
+<use Imagenes/Sim8.png>
+Package pdftex.def Info: Imagenes/Sim8.png  used on input line 969.
+(pdftex.def)             Requested size: 426.79134pt x 170.71892pt.
+ [18 <./Imagenes/Sim8.png>] [19] (./Entrega_final.aux
 LaTeX Info: Redefining \. on input line 9.
 LaTeX Info: Redefining \% on input line 9.
 )
@@ -509,18 +569,18 @@ L3 programming layer <2026-08-10>
  ***********
  ) 
 Here is how much of TeX's memory you used:
- 9671 strings out of 467099
- 164968 string characters out of 5412503
- 621213 words of memory out of 5000000
- 38872 multiletter control sequences out of 15000+600000
- 635532 words of font info for 67 fonts, out of 8000000 for 9000
+ 9724 strings out of 467099
+ 166532 string characters out of 5412503
+ 620219 words of memory out of 5000000
+ 38935 multiletter control sequences out of 15000+600000
+ 632364 words of font info for 56 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
- 83i,12n,131p,349b,381s stack positions out of 10000i,1000n,20000p,200000b,200000s
-<c:/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx10.pfb><c:/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx12.pfb><c:/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx9.pfb><c:/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmcsc10.pfb><c:/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmex10.pfb><c:/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi10.pfb><c:/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi5.pfb><c:/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi7.pfb><c:/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmr10.pfb><c:/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmr12.pfb><c:/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmr5.pfb><c:/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmr7.pfb><c:/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmr9.pfb><c:/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy10.pfb><c:/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy5.pfb><c:/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy7.pfb><c:/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmti12.pfb><c:/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmtt10.pfb>
-Output written on Entrega_final.pdf (22 pages, 703529 bytes).
+ 83i,14n,131p,451b,392s stack positions out of 10000i,1000n,20000p,200000b,200000s
+<c:/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx10.pfb><c:/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx12.pfb><c:/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmcsc10.pfb><c:/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmex10.pfb><c:/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi10.pfb><c:/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi5.pfb><c:/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi7.pfb><c:/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmr10.pfb><c:/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmr12.pfb><c:/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmr5.pfb><c:/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmr7.pfb><c:/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy10.pfb><c:/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy7.pfb><c:/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmti10.pfb><c:/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmti12.pfb><c:/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmtt10.pfb>
+Output written on Entrega_final.pdf (19 pages, 1229638 bytes).
 PDF statistics:
  173 PDF objects out of 1000 (max. 8388607)
- 105 compressed objects within 2 object streams
+ 93 compressed objects within 1 object stream
  0 named destinations out of 1000 (max. 500000)
- 16 words of extra memory for PDF output out of 10000 (max. 10000000)
+ 66 words of extra memory for PDF output out of 10000 (max. 10000000)
 
