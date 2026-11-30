@@ -132,15 +132,859 @@ semiplano derecho hace que el modelo aproximado sea de fase no mínima.
 \subsection{Simulación}
 
 Se simuló la respuesta al escalón en Python con la biblioteca
-\texttt{python-control}, comparando la respuesta exacta (el escalón de primer
-orden desplazado $20$~s) con las aproximaciones de Padé de órdenes 1, 2 y 3.
-En las figuras siguientes se observa que todas las aproximaciones alcanzan el
-mismo valor final, $y(\infty)=K_{dc}=10$, ya que Padé no modifica la ganancia en
-continua. Sin embargo, durante el tiempo muerto ninguna de ellas permanece en
-cero como la respuesta exacta: al no poder representar un retardo puro, una
-función racional ``compensa'' con una respuesta inversa inicial. Este efecto es
-un artefacto de la aproximación y no un comportamiento del sistema físico, y
-resulta muy marcado en este caso porque la planta ($\tau=0{,}0125$~s) es mucho
-más rápida que el rango de frecuencias en el que Padé es válido.
+\texttt{python-control}, comparando la respuesta exacta con las aproximaciones
+de Padé de órdenes 1, 2 y 3. Todas las respuestas llegan al mismo valor final,
+$y(\infty) = K_{dc} = 10$, porque Padé no cambia la ganancia en continua. La
+diferencia está en los primeros segundos. El sistema real no reacciona durante
+los primeros 20~s, ya que la medición todavía no registró el cambio. Las
+aproximaciones, en cambio, empiezan a moverse desde el primer instante y lo
+hacen hacia el lado contrario: una función formada por polos y ceros no puede
+esperar un tiempo fijo antes de responder, y la manera que tiene de imitar ese
+retraso es bajar primero y subir después. Este comportamiento, llamado
+respuesta inversa, existe solo en el modelo aproximado y no en la incubadora
+real. Es tan marcado en este caso porque Padé solo copia bien al retardo para
+variaciones lentas, y esta planta reacciona en centésimas de segundo
+($\tau = 0{,}0125$~s).
+
+\subsubsection*{Parámetros de la respuesta exacta}
+
+Con el retardo puro, la salida es un primer orden desplazado 20~s:
+\begin{equation}
+  y(t) = 10\left(1 - e^{-(t-20)/0{,}0125}\right), \qquad t \geq 20~\text{s}.
+\end{equation}
+De aquí se obtiene:
+\begin{itemize}
+  \item Valor final: $y(\infty) = 10$.
+  \item Sobrepico: no tiene ($M_p = 0$), por ser un sistema de primer orden.
+  \item Tiempo de subida (10–90\,\%):
+        $t_r = \tau \ln 9 \approx 2{,}2\,\tau = 0{,}027$~s.
+  \item Tiempo de establecimiento (2\,\%):
+        $t_s = L + \tau \ln 50 \approx 20 + 3{,}9\,\tau = 20{,}05$~s.
+\end{itemize}
+
+\subsubsection*{Parámetros con Padé de orden 1}
+
+La salida ante un escalón es
+\begin{equation}
+  Y(s) = \frac{80\,(1-10s)}{s\,(s+80)(s+0{,}1)}
+  \;\Rightarrow\;
+  y(t) = 10 + 10{,}025\,e^{-80t} - 20{,}025\,e^{-0{,}1t}.
+\end{equation}
+\begin{itemize}
+  \item Valor final: $y(\infty) = \lim_{s\to 0} sY(s) = 10$.
+  \item Pendiente inicial: $\dot y(0^+) = \lim_{s\to\infty} s^2 Y(s) = -800$.
+        Al ser negativa, la salida arranca en sentido contrario al valor final.
+  \item Valor mínimo: derivando e igualando a cero,
+        $802\,e^{-80t} = 2{,}0025\,e^{-0{,}1t}$, de donde
+        $t_{\min} = \dfrac{\ln(802/2{,}0025)}{79{,}9} \approx 0{,}075$~s y
+        $y_{\min} \approx -9{,}85$.
+  \item Cruce por cero: $20{,}025\,e^{-0{,}1t} = 10 \Rightarrow
+        t \approx 6{,}94$~s.
+  \item Tiempo de establecimiento (2\,\%):
+        $20{,}025\,e^{-0{,}1t_s} = 0{,}2 \Rightarrow t_s \approx 46{,}1$~s.
+  \item Sobrepico: no tiene, porque ambos polos son reales y después del mínimo
+        la salida crece sin pasarse del valor final.
+\end{itemize}
+
+El tiempo de establecimiento del modelo aproximado es más del doble del real.
+Esto se debe a que el polo que agrega Padé en $s = -0{,}1$ (constante de tiempo
+de 10~s) es mucho más lento que el de la planta ($s = -80$) y pasa a dominar la
+respuesta. Con órdenes mayores la aproximación se acerca a la respuesta exacta
+($t_s = 32{,}1$~s con orden 2 y $27{,}6$~s con orden 3), aunque aparecen pequeños 
+sobrepicos (0,61\,\% y 1,38\,\%) que el sistema real no tiene.
+
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{Imagenes/Simulacion1.png}
+\end{figure}
+
+% ============================================
+%           Ejercicio 2
+% ============================================
+ 
+\section*{Ejercicio 2}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{Imagenes/Ej2.png}
+\end{figure}
+
+\section{Error de estado estacionario a lazo cerrado}
+
+En esta sección se cierra el lazo con realimentación unitaria sobre $G(s)H(s)$
+y se diseña un compensador $C(s)$ que cumpla tres condiciones: error nulo ante
+un escalón, corrección del error de seguimiento y error ante una rampa menor
+al 1\,\%. Se trabaja con la aproximación de Padé de orden 1:
+\begin{equation}
+  G(s)H(s) \approx \frac{10\,(1-10s)}{(1+0{,}0125\,s)(1+10s)}.
+\end{equation}
+Como $H(0)=1$, los errores de estado estacionario son los mismos que si la
+medición se ubicara en la rama de realimentación.
+
+\subsection{Errores de estado estacionario y tipo del sistema}
+
+Para una función de lazo abierto $L(s) = C(s)G(s)H(s)$, los errores de estado
+estacionario dependen de las constantes de error:
+\begin{equation}
+  K_p = \lim_{s\to 0} L(s), \qquad
+  K_v = \lim_{s\to 0} s\,L(s), \qquad
+  e_{\text{escalón}} = \frac{1}{1+K_p}, \qquad
+  e_{\text{rampa}} = \frac{1}{K_v}.
+\end{equation}
+La planta es de tipo 0 (no tiene polos en el origen), por lo que
+$K_p = 10$ y el error al escalón sin compensar sería $1/11 \approx 9{,}1$\,\%,
+mientras que el error a la rampa sería infinito. Para anular el error al
+escalón es necesario agregar al menos un integrador.
+
+\subsection{Primer intento: un integrador}
+
+Con $C(s) = K/s$ el sistema pasa a ser de tipo 1. El error al escalón se anula
+y el error a la rampa vale
+\begin{equation}
+  K_v = \lim_{s\to 0} s\,\frac{K}{s}\,G(s)H(s) = 10K
+  \quad\Rightarrow\quad
+  e_{\text{rampa}} = \frac{1}{10K}.
+\end{equation}
+Para obtener $e_{\text{rampa}} < 1$\,\% se necesita $K_v > 100$, es decir
+$K > 10$. Sin embargo, hay que verificar la estabilidad. El polinomio
+característico $1 + L(s) = 0$ resulta
+\begin{equation}
+  0{,}125\,s^3 + 10{,}0125\,s^2 + (1-100K)\,s + 10K = 0,
+\end{equation}
+y su tabla de Routh es:
+\begin{equation}
+  \begin{array}{c|cc}
+    s^3 & 0{,}125 & 1-100K \\
+    s^2 & 10{,}0125 & 10K \\
+    s^1 & \dfrac{10{,}0125 - 1002{,}5\,K}{10{,}0125} & 0 \\
+    s^0 & 10K &
+  \end{array}
+\end{equation}
+Para que no haya cambios de signo en la primera columna se necesita
+\begin{equation}
+  0 < K < \frac{10{,}0125}{1002{,}5} \approx 0{,}00999.
+\end{equation}
+Con la máxima ganancia estable, $K_v \approx 0{,}1$ y el error a la rampa es de
+aproximadamente $1000$\,\%. Por lo tanto, \textbf{con un solo integrador es
+imposible cumplir la especificación}: el retardo de 20~s limita fuertemente la
+ganancia que admite el lazo.
+
+\subsection{Segundo intento: dos integradores}
+
+Con dos integradores el sistema es de tipo 2, por lo que $K_v = \infty$ y el
+error a la rampa es nulo, lo que cumple la condición de ser menor al 1\,\%.
+Sin embargo, con $C(s) = K/s^2$ el polinomio característico es
+\begin{equation}
+  0{,}125\,s^4 + 10{,}0125\,s^3 + s^2 - 100K\,s + 10K = 0.
+\end{equation}
+El coeficiente de $s$ es negativo para cualquier $K>0$, de modo que no se
+cumple la condición necesaria de estabilidad: \textbf{el sistema es inestable
+para toda ganancia}. Esto se debe a que cada integrador aporta $-90^\circ$ de
+fase, y sumados al desfasaje del retardo el lazo no tiene margen de fase.
+
+\subsection{Compensador adoptado: dos integradores y un cero}
+
+Para recuperar la estabilidad se agrega un cero real, que aporta fase positiva:
+\begin{equation}
+  C(s) = K\,\frac{s+z}{s^2}.
+\end{equation}
+Este compensador puede verse como un PI, $K(s+z)/s$, en serie con un integrador
+adicional. El polinomio característico queda
+\begin{equation}
+  0{,}125\,s^4 + 10{,}0125\,s^3 + (1-100K)\,s^2 + 10K(1-10z)\,s + 10Kz = 0.
+\end{equation}
+La condición necesaria (todos los coeficientes positivos) exige $0 < K < 0{,}01$
+y $0 < z < 0{,}1$. Dentro de ese rango se eligieron los valores que alejan más
+del eje imaginario a los polos de lazo cerrado:
+\begin{equation}
+  K = 0{,}0025, \qquad z = 0{,}01
+  \quad\Rightarrow\quad
+  C(s) = 0{,}0025\,\frac{s+0{,}01}{s^2}.
+\end{equation}
+Con estos valores el polinomio característico es
+\begin{equation}
+  0{,}125\,s^4 + 10{,}0125\,s^3 + 0{,}75\,s^2 + 0{,}0225\,s + 0{,}00025 = 0,
+\end{equation}
+y la tabla de Routh resulta:
+\begin{equation}
+  \begin{array}{c|ccc}
+    s^4 & 0{,}125 & 0{,}75 & 0{,}00025 \\
+    s^3 & 10{,}0125 & 0{,}0225 & 0 \\
+    s^2 & 0{,}7497 & 0{,}00025 & \\
+    s^1 & 0{,}01916 & 0 & \\
+    s^0 & 0{,}00025 & &
+  \end{array}
+\end{equation}
+No hay cambios de signo en la primera columna, por lo que el sistema a lazo
+cerrado es estable. Sus polos son
+\begin{equation}
+  s_1 \approx -80{,}03, \qquad s_2 \approx -0{,}025, \qquad
+  s_{3,4} \approx -0{,}025 \pm 0{,}019\,j.
+\end{equation}
+
+Las constantes de error del sistema compensado son
+\begin{equation}
+  K_p = \infty, \qquad K_v = \infty, \qquad
+  K_a = \lim_{s\to 0} s^2 L(s) = 10Kz = 2{,}5\times10^{-4},
+\end{equation}
+de modo que
+\begin{equation}
+  e_{\text{escal\'on}} = 0, \qquad e_{\text{rampa}} = 0,
+\end{equation}
+por lo que se cumple que el error a la rampa sea menor al 1\,\%.
+
+\subsection{Simulación}
+
+Se simuló el sistema a lazo cerrado ante un escalón y una rampa unitarios,
+comparando el compensador adoptado (tipo 2) con un compensador de un solo
+integrador (tipo 1) con $K = 0{,}005$, dentro del rango estable calculado.
+
+En la Figura~\ref{fig:ej2_escalon} se observa que ambos compensadores llevan
+el error al escalón a cero, ya que los dos tienen al menos un integrador.
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.9\textwidth]{Imagenes/Sim2.png}
+  \caption{Respuesta al escalón unitario a lazo cerrado y error, para los
+  compensadores de tipo 1 y tipo 2.}
+  \label{fig:ej2_escalon}
+\end{figure}
+
+La diferencia aparece ante la rampa (Figura~\ref{fig:ej2_rampa}). Con un
+integrador el error se estabiliza en $1/K_v = 1/(10 \cdot 0{,}005) = 20$, es
+decir, un 2000\,\% de la pendiente, tal como predice el análisis teórico. Con
+dos integradores el error tiende a cero: a los 600~s es del orden de
+$10^{-5}$, por lo que se cumple la especificación de error a la rampa menor
+al 1\,\%.
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.9\textwidth]{Imagenes/Sim3.png}
+  \caption{Respuesta a la rampa unitaria a lazo cerrado y error, para los
+  compensadores de tipo 1 y tipo 2.}
+  \label{fig:ej2_rampa}
+\end{figure}
+
+La respuesta transitoria del sistema adoptado todavía no es buena: el
+sobrepico es cercano al 40\,\% y el tiempo de establecimiento ronda los
+250~s. Esto es esperable, porque en este punto el objetivo era solamente el
+error de estado estacionario. La respuesta transitoria se corrige en el
+punto 5, agregando una compensación adicional que conserva los dos
+integradores diseñados aquí.
+
+% ============================================
+%           Ejercicio 3
+% ============================================
+ 
+\section*{Ejercicio 3}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{Imagenes/Ej3.png}
+\end{figure}
+
+\section*{Lugar de raíces}
+
+En esta sección se construye el lugar de raíces del sistema compensado en el
+punto anterior, tomando la ganancia $K$ del compensador como parámetro
+variable. Se calculan los elementos necesarios para trazar el diagrama:
+polos y ceros, tramos sobre el eje real, asíntotas, ángulos de partida,
+puntos de ruptura y cruces con el eje imaginario.
+
+\subsection*{Función de lazo abierto}
+
+Con el compensador $C(s) = K\,(s+0{,}01)/s^2$ y la aproximación de Padé de
+orden 1, la función de lazo abierto es
+\begin{equation}
+  L(s) = K\,\frac{s+0{,}01}{s^2}\cdot\frac{10\,(1-10s)}{(1+0{,}0125\,s)(1+10s)}.
+\end{equation}
+Para aplicar las reglas del lugar de raíces se la escribe en forma de polos y
+ceros, con todos los coeficientes principales iguales a 1. Usando
+$1-10s = -10\,(s-0{,}1)$, $1+0{,}0125\,s = 0{,}0125\,(s+80)$ y
+$1+10s = 10\,(s+0{,}1)$:
+\begin{equation}
+  L(s) = -800K\,\frac{(s+0{,}01)(s-0{,}1)}{s^2\,(s+0{,}1)(s+80)}.
+\end{equation}
+
+El cero de Padé en el semiplano derecho introduce un signo negativo. Por lo
+tanto, para $K>0$ la ganancia del lugar es negativa y corresponde trazar el
+\textbf{lugar de raíces complementario}, cuya condición de ángulo es
+\begin{equation}
+  \sum \angle(s - z_i) - \sum \angle(s - p_j) = 0^\circ + k\,360^\circ.
+\end{equation}
+
+\subsection*{Polos, ceros y número de ramas}
+
+\begin{itemize}
+  \item Polos: $p_{1,2} = 0$ (doble), $p_3 = -0{,}1$, $p_4 = -80$. Son $n = 4$.
+  \item Ceros: $z_1 = -0{,}01$, $z_2 = +0{,}1$. Son $m = 2$.
+\end{itemize}
+El lugar tiene 4 ramas, que parten de los polos ($K = 0$). Dos de ellas
+terminan en los ceros y las otras $n - m = 2$ se van al infinito.
+
+\subsection*{Tramos sobre el eje real}
+
+En el lugar complementario, un punto del eje real pertenece al lugar si a su
+derecha hay una cantidad \textbf{par} (incluido el cero) de polos y ceros
+reales:
+\begin{itemize}
+  \item $s > 0{,}1$: ninguno a la derecha $\Rightarrow$ pertenece.
+  \item $0 < s < 0{,}1$: uno $\Rightarrow$ no pertenece.
+  \item $-0{,}01 < s < 0$: tres $\Rightarrow$ no pertenece.
+  \item $-0{,}1 < s < -0{,}01$: cuatro $\Rightarrow$ pertenece.
+  \item $-80 < s < -0{,}1$: cinco $\Rightarrow$ no pertenece.
+  \item $s < -80$: seis $\Rightarrow$ pertenece.
+\end{itemize}
+
+\subsection*{Asíntotas}
+
+Para el lugar complementario, los ángulos de las asíntotas son
+\begin{equation}
+  \theta_k = \frac{k\,360^\circ}{n-m} = \frac{k\,360^\circ}{2}
+  \quad\Rightarrow\quad \theta = 0^\circ,\ 180^\circ,
+\end{equation}
+y el centroide es
+\begin{equation}
+  \sigma_a = \frac{\sum p_j - \sum z_i}{n-m}
+  = \frac{(0+0-0{,}1-80) - (-0{,}01+0{,}1)}{2} = -40{,}095.
+\end{equation}
+Como los ángulos son $0^\circ$ y $180^\circ$, las asíntotas coinciden con el
+eje real: una rama se va hacia $-\infty$ (desde el polo en $-80$) y otra
+hacia $+\infty$, es decir, hacia el semiplano inestable.
+
+\subsection*{Ángulos de partida del polo doble en el origen}
+
+Se evalúa la condición de ángulo en un punto muy cercano al origen. Los
+ángulos que aportan los demás polos y ceros son: $0^\circ$ desde $z_1=-0{,}01$,
+$180^\circ$ desde $z_2 = 0{,}1$, y $0^\circ$ desde $p_3 = -0{,}1$ y $p_4 = -80$.
+Si $\theta_d$ es el ángulo de partida de cada rama del polo doble:
+\begin{equation}
+  180^\circ - 2\,\theta_d = 0^\circ + k\,360^\circ
+  \quad\Rightarrow\quad \theta_d = \pm 90^\circ.
+\end{equation}
+Las dos ramas salen del origen en dirección vertical, una hacia arriba y otra
+hacia abajo.
+
+\subsection*{Puntos de ruptura}
+
+Despejando la ganancia de la ecuación característica,
+\begin{equation}
+  K(s) = \frac{s^2\,(s+0{,}1)(s+80)}{800\,(s+0{,}01)(s-0{,}1)}
+       = \frac{D(s)}{800\,N(s)},
+\end{equation}
+los puntos de ruptura cumplen $\dfrac{dK}{ds} = 0$, es decir,
+$D'(s)\,N(s) - D(s)\,N'(s) = 0$:
+\begin{equation}
+  s\left(2s^4 + 79{,}83\,s^3 - 14{,}422\,s^2 - 0{,}9603\,s - 0{,}016\right) = 0.
+\end{equation}
+Las raíces reales son $s = 0$, $s = -40{,}09$ y $s = 0{,}234$. Solo son
+válidas las que dan $K > 0$ y están sobre un tramo del lugar:
+\begin{itemize}
+  \item $s = 0$: es el polo doble ($K = 0$), de donde parten las ramas.
+  \item $s = -40{,}09$: da $K = -1{,}99 < 0$ $\Rightarrow$ se descarta.
+  \item $s = 0{,}234$: da $K = 0{,}0561 > 0$ y pertenece al tramo $s > 0{,}1$
+        $\Rightarrow$ es un punto de llegada al eje real.
+\end{itemize}
+Las otras dos raíces son complejas ($s \approx -0{,}027 \pm 0{,}010\,j$) y
+dan un valor de $K$ no real, por lo que no son puntos de ruptura. Sin
+embargo, indican que allí las ramas pasan muy cerca entre sí.
+
+\subsection*{Cruce con el eje imaginario}
+
+El polinomio característico es
+\begin{equation}
+  0{,}125\,s^4 + 10{,}0125\,s^3 + (1-100K)\,s^2 + 9K\,s + 0{,}1K = 0.
+\end{equation}
+Su tabla de Routh es
+\begin{equation}
+  \begin{array}{c|ccc}
+    s^4 & 0{,}125 & 1-100K & 0{,}1K \\
+    s^3 & 10{,}0125 & 9K & \\
+    s^2 & b_1 = 1 - 100{,}112\,K & 0{,}1K & \\
+    s^1 & c_1 = \dfrac{9K\,b_1 - 1{,}00125\,K}{b_1} & & \\
+    s^0 & 0{,}1K & &
+  \end{array}
+\end{equation}
+El lugar cruza el eje imaginario cuando se anula la fila $s^1$:
+\begin{equation}
+  9\,b_1 = 1{,}00125 \;\Rightarrow\; b_1 = 0{,}11125
+  \;\Rightarrow\; K_{\text{cr}} = \frac{1 - 0{,}11125}{100{,}112} \approx 0{,}00888.
+\end{equation}
+La frecuencia del cruce sale de la ecuación auxiliar de la fila $s^2$:
+\begin{equation}
+  b_1\,s^2 + 0{,}1\,K_{\text{cr}} = 0
+  \;\Rightarrow\;
+  \omega_{\text{cr}} = \sqrt{\frac{0{,}1 \cdot 0{,}00888}{0{,}11125}}
+  \approx 0{,}0893~\text{rad/s}.
+\end{equation}
+
+\subsection*{Diagrama}
+
+Con estos elementos se obtiene el lugar de raíces de la
+Figura~\ref{fig:ej3}. Su recorrido es el siguiente:
+\begin{itemize}
+  \item La rama del polo en $-80$ se desplaza hacia $-\infty$ por el eje real.
+        Está muy alejada del resto y prácticamente no influye en la respuesta.
+  \item La rama del polo en $-0{,}1$ se mueve por el eje real hasta el cero en
+        $-0{,}01$.
+  \item Las dos ramas del polo doble en el origen salen verticalmente, se
+        curvan hacia el semiplano izquierdo, vuelven hacia la derecha, cruzan
+        el eje imaginario en $\pm 0{,}0893\,j$ para $K = 0{,}00888$ y se
+        juntan sobre el eje real en $s = 0{,}234$. Desde allí una termina en
+        el cero de fase no mínima en $+0{,}1$ y la otra se va hacia $+\infty$.
+\end{itemize}
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=\textwidth]{Imagenes/Sim4.png}
+  \caption{Lugar de raíces del sistema compensado. Izquierda: vista general.
+  Derecha: detalle cerca del origen, con el cruce del eje imaginario, el
+  punto de ruptura y los polos del diseño del punto 2.}
+  \label{fig:ej3}
+\end{figure}
+
+El diseño del punto 2 ($K = 0{,}0025$) ubica los polos dominantes en
+$-0{,}025$ y $-0{,}025 \pm 0{,}019\,j$, en la zona donde las ramas pasan más
+cerca entre sí. Allí la parte real de los polos dominantes es la más negativa
+que se puede lograr, y por eso esa ganancia da la respuesta más rápida posible
+con este compensador. Aun así, la parte real de $-0{,}025$ corresponde a un
+tiempo de establecimiento de aproximadamente $4/0{,}025 = 160$~s. Para lograr
+los 120~s del punto 5 habrá que modificar la forma del lugar agregando otra
+compensación.
+
+
+% ============================================
+%           Ejercicio 4
+% ============================================
+ 
+\section*{Ejercicio 4}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{Imagenes/Ej4.png}
+\end{figure}
+
+\section*{Rango de estabilidad con ganancia variable}
+\addcontentsline{toc}{section}{Rango de estabilidad con ganancia variable}
+
+En esta sección se determina para qué valores de la ganancia $K$ del
+compensador el sistema a lazo cerrado es estable. Se mantiene la estructura
+del compensador diseñado en el punto 2, $C(s) = K\,(s+0{,}01)/s^2$, y se
+aplica el criterio de Routh-Hurwitz al polinomio característico, dejando $K$
+como parámetro.
+
+\subsection*{Polinomio característico}
+
+La ecuación característica del lazo cerrado es $1 + L(s) = 0$, con
+\begin{equation}
+  L(s) = K\,\frac{s+0{,}01}{s^2}\cdot\frac{10\,(1-10s)}{(1+0{,}0125\,s)(1+10s)}.
+\end{equation}
+Desarrollando se obtiene
+\begin{equation}
+  0{,}125\,s^4 + 10{,}0125\,s^3 + (1-100K)\,s^2 + 9K\,s + 0{,}1K = 0.
+\end{equation}
+
+\subsection*{Criterio de Routh-Hurwitz}
+
+La tabla de Routh es
+\begin{equation}
+  \begin{array}{c|ccc}
+    s^4 & 0{,}125 & 1-100K & 0{,}1K \\
+    s^3 & 10{,}0125 & 9K & \\
+    s^2 & b_1 & 0{,}1K & \\
+    s^1 & c_1 & & \\
+    s^0 & 0{,}1K & &
+  \end{array}
+\end{equation}
+donde
+\begin{align}
+  b_1 &= \frac{10{,}0125\,(1-100K) - 0{,}125 \cdot 9K}{10{,}0125}
+       = 1 - 100{,}112\,K, \\[4pt]
+  c_1 &= \frac{b_1 \cdot 9K - 10{,}0125 \cdot 0{,}1K}{b_1}
+       = \frac{K\,(9\,b_1 - 1{,}00125)}{b_1}.
+\end{align}
+
+El sistema es estable si todos los elementos de la primera columna son
+positivos. Cada fila impone una condición:
+\begin{itemize}
+  \item Fila $s^0$: $0{,}1K > 0 \;\Rightarrow\; K > 0$.
+  \item Fila $s^2$: $b_1 > 0 \;\Rightarrow\; 1 - 100{,}112\,K > 0
+        \;\Rightarrow\; K < 0{,}009989$.
+  \item Fila $s^1$: como $K > 0$ y $b_1 > 0$, se necesita
+        $9\,b_1 - 1{,}00125 > 0$, es decir
+        \begin{equation*}
+          b_1 > 0{,}11125
+          \;\Rightarrow\; 1 - 100{,}112\,K > 0{,}11125
+          \;\Rightarrow\; K < \frac{0{,}88875}{100{,}112} \approx 0{,}00888.
+        \end{equation*}
+\end{itemize}
+La condición más restrictiva es la de la fila $s^1$. Por lo tanto, el rango de
+estabilidad es
+\begin{equation}
+  \boxed{0 < K < 0{,}00888}
+\end{equation}
+
+\subsection*{Interpretación de los límites}
+
+\textbf{Límite inferior ($K = 0$).} Sin ganancia, los dos polos del
+compensador quedan en el origen y el sistema es marginalmente estable. Para
+$K < 0$ el término independiente del polinomio es negativo, lo que viola la
+condición necesaria de estabilidad: no se puede usar ganancia negativa.
+
+\textbf{Límite superior ($K = 0{,}00888$).} Con esta ganancia la fila $s^1$ se
+anula y aparece un par de polos sobre el eje imaginario. Su frecuencia se
+obtiene de la ecuación auxiliar de la fila $s^2$:
+\begin{equation}
+  b_1\,s^2 + 0{,}1K = 0
+  \;\Rightarrow\;
+  \omega = \sqrt{\frac{0{,}1 \cdot 0{,}00888}{0{,}11125}} \approx 0{,}0893~\text{rad/s},
+\end{equation}
+que corresponde a una oscilación sostenida de período
+$T = 2\pi/\omega \approx 70$~s. Coincide con el cruce del eje imaginario
+obtenido en el lugar de raíces.
+
+\textbf{Margen de ganancia del diseño.} La ganancia elegida en el punto 2,
+$K = 0{,}0025$, está dentro del rango. El margen de ganancia es
+\begin{equation}
+  MG = \frac{0{,}00888}{0{,}0025} \approx 3{,}55
+  \quad\Rightarrow\quad 20\log_{10}(3{,}55) \approx 11~\text{dB},
+\end{equation}
+es decir, la ganancia podría multiplicarse por 3,55 antes de que el sistema se
+vuelva inestable.
+
+\subsection*{Verificación por simulación}
+
+En la Figura~\ref{fig:ej4} se verifica el resultado. Arriba se grafica la
+parte real del polo de lazo cerrado más cercano al eje imaginario en función
+de $K$: es negativa solo en el intervalo $0 < K < 0{,}00888$. Abajo se compara
+la respuesta al escalón para tres ganancias. Con $K = 0{,}0025$ la respuesta
+se estabiliza; con la ganancia límite aparece una oscilación sostenida de
+período cercano a 70~s, tal como predice la ecuación auxiliar; y con
+$K = 0{,}0095$ la oscilación crece sin límite.
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.9\textwidth]{Imagenes/Sim5.png}
+  \caption{Arriba: máxima parte real de los polos de lazo cerrado en función
+  de $K$. Abajo: respuesta al escalón para una ganancia estable, la ganancia
+  límite y una ganancia inestable.}
+  \label{fig:ej4}
+\end{figure}
+
+También se observa que $K = 0{,}0025$ es la ganancia que hace más negativa la
+parte real del polo dominante, lo que coincide con lo visto en el lugar de
+raíces: es la ganancia que da la respuesta más rápida con este compensador.
+
+
+% ============================================
+%           Ejercicio 5
+% ============================================
+ 
+
+
+\section*{Ejercicio 5}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{Imagenes/Ej5.png}
+\end{figure}
+
+\section*{Compensación de la respuesta transitoria}
+
+En esta sección se agrega una compensación adicional al diseño del punto 2,
+conservando sus dos integradores y su cero en $s=-0{,}01$, para que el lazo
+cerrado presente un sobrepico del 10\,\% y un tiempo de establecimiento de
+120~s. Se diseña una red de adelanto por el método del lugar de raíces
+(condiciones de ángulo y de módulo) y luego se analiza por qué, con un solo
+grado de libertad, la respuesta al escalón no alcanza las especificaciones aun
+con los polos dominantes bien ubicados. Esto lleva a agregar un prefiltro
+sobre la referencia.
+
+\subsection*{Polos dominantes deseados}
+
+Para un par de polos complejos dominantes, el sobrepico depende solo del
+factor de amortiguamiento:
+\begin{equation}
+  M_p = e^{-\pi\zeta/\sqrt{1-\zeta^2}} = 0{,}10
+  \;\Rightarrow\;
+  \zeta = \frac{-\ln M_p}{\sqrt{\pi^2 + \ln^2 M_p}} = 0{,}591.
+\end{equation}
+El tiempo de establecimiento (criterio del 2\,\%) fija la parte real:
+\begin{equation}
+  t_s \approx \frac{4}{\zeta\omega_n} = 120~\text{s}
+  \;\Rightarrow\;
+  \sigma = \zeta\omega_n = \frac{4}{120} = 0{,}0333~\text{s}^{-1}.
+\end{equation}
+De aquí $\omega_n = \sigma/\zeta = 0{,}0564$~rad/s y
+$\omega_d = \omega_n\sqrt{1-\zeta^2} = 0{,}0455$~rad/s, por lo que los polos
+deseados son
+\begin{equation}
+  s_d = -0{,}0333 \pm 0{,}0455\,j.
+\end{equation}
+
+Según el lugar de raíces del punto 3, con el compensador
+$K(s+0{,}01)/s^2$ ninguna ganancia lleva los polos a este punto: la parte real
+más negativa que se consigue es $-0{,}025$. Por eso hace falta modificar la
+forma del lugar con una compensación adicional.
+
+\subsection*{Condición de ángulo y elección del modelo del retardo}
+
+Se llama $L_0(s)$ a la función de lazo abierto con el compensador del punto 2
+sin su ganancia:
+\begin{equation}
+  L_0(s) = \frac{s+0{,}01}{s^2}\,G(s)H(s).
+\end{equation}
+Para que $s_d$ pertenezca al lugar de raíces con $K>0$ se necesita
+$\angle\, C_{\text{ad}}(s_d)\,L_0(s_d) = \pm 180^\circ$, donde
+$C_{\text{ad}}$ es la nueva compensación.
+
+La condición de ángulo se evalúa en un único punto, de modo que no hace falta
+un cociente de polinomios: el retardo puede evaluarse en forma exacta,
+$e^{-s_dL}$. Se eligió hacerlo así porque en $s_d$ la aproximación de Padé de
+orden 1 tiene un error de aproximadamente $1^\circ$ en fase y de 10\,\% en
+módulo, y como la corrección de fase que se necesita es de pocos grados, ese
+error no es despreciable (se cuantifica más adelante).
+
+\textbf{Aporte del compensador del punto 2.}
+\begin{align*}
+  \angle(s_d + 0{,}01) &= \angle(-0{,}0233 + 0{,}0455\,j) = 117{,}16^\circ, &
+  |s_d + 0{,}01| &= 0{,}0511, \\
+  \angle s_d &= 126{,}24^\circ, & |s_d| &= 0{,}0564,
+\end{align*}
+\begin{equation}
+  \angle\frac{s_d+0{,}01}{s_d^2} = 117{,}16^\circ - 2\cdot 126{,}24^\circ
+  = -135{,}32^\circ, \qquad
+  \left|\frac{s_d+0{,}01}{s_d^2}\right| = \frac{0{,}0511}{0{,}0564^2} = 16{,}08.
+\end{equation}
+
+\textbf{Aporte de la planta con retardo.} Con $s_d = -\sigma + j\omega_d$,
+el retardo aporta $e^{-s_dL} = e^{\sigma L}\,e^{-j\omega_d L}$:
+\begin{equation}
+  \angle e^{-s_dL} = -\omega_d L = -0{,}0455\cdot 20 = -0{,}910~\text{rad}
+  = -52{,}11^\circ, \qquad
+  |e^{-s_dL}| = e^{\sigma L} = e^{0{,}667} = 1{,}948.
+\end{equation}
+El polo de la planta en $-80$ aporta apenas $-0{,}03^\circ$, por lo que
+\begin{equation}
+  \angle G(s_d)H(s_d) = -52{,}15^\circ, \qquad |G(s_d)H(s_d)| = 19{,}49.
+\end{equation}
+
+\textbf{Déficit de fase.}
+\begin{equation}
+  \angle L_0(s_d) = -135{,}32^\circ - 52{,}15^\circ = -187{,}47^\circ
+  \equiv 172{,}53^\circ
+  \;\Rightarrow\;
+  \phi = 180^\circ - 172{,}53^\circ = 7{,}47^\circ.
+\end{equation}
+El compensador debe aportar $7{,}47^\circ$ de fase positiva en $s_d$, es decir,
+se necesita una \textbf{red de adelanto}.
+
+\subsection*{Diseño de la red de adelanto}
+
+Se propone
+\begin{equation}
+  C_{\text{ad}}(s) = \frac{s + z_c}{s + p_c}, \qquad p_c > z_c.
+\end{equation}
+El cero se ubica en $z_c = 0{,}1$, a la izquierda de los polos deseados. Con
+el modelo de Padé de orden 1 este cero cancela el polo lento que agrega la
+aproximación en $s = -0{,}1$. El cero aporta
+\begin{equation}
+  \angle(s_d + 0{,}1) = \arctan\frac{0{,}0455}{0{,}1 - 0{,}0333} = 34{,}30^\circ,
+\end{equation}
+por lo que el polo debe aportar $34{,}30^\circ - 7{,}47^\circ = 26{,}84^\circ$:
+\begin{equation}
+  \frac{0{,}0455}{p_c - 0{,}0333} = \tan 26{,}84^\circ
+  \;\Rightarrow\; p_c = 0{,}1232.
+\end{equation}
+La red queda
+\begin{equation}
+  C_{\text{ad}}(s) = \frac{s+0{,}1}{s+0{,}1232}
+  = 0{,}812\,\frac{1+10\,s}{1+8{,}12\,s},
+\end{equation}
+con $\alpha = 0{,}812$. Es una red de adelanto suave, acorde al poco ángulo
+que hay que agregar.
+
+\subsection*{Condición de módulo}
+
+La nueva ganancia sale de $|K\,C_{\text{ad}}(s_d)\,L_0(s_d)| = 1$:
+\begin{equation}
+  K = \frac{1}{16{,}08 \cdot 19{,}49 \cdot \dfrac{|s_d+0{,}1|}{|s_d+0{,}1232|}}
+    = \frac{1}{16{,}08 \cdot 19{,}49 \cdot \dfrac{0{,}0807}{0{,}1007}}
+    = 0{,}003985.
+\end{equation}
+El compensador completo es
+\begin{equation}
+  \boxed{\,C(s) = 0{,}003985\;\frac{s+0{,}01}{s^2}\cdot\frac{s+0{,}1}{s+0{,}1232}\,}
+\end{equation}
+Se conservan los dos integradores y el cero en $-0{,}01$ del punto 2, por lo
+que el lazo sigue siendo de tipo 2 ($K_p = K_v = \infty$): el error al escalón
+y a la rampa del lazo siguen siendo nulos. Solo cambia la ganancia, de
+$0{,}0025$ a $0{,}003985$, y se agrega la red de adelanto.
+
+\subsection*{Polos de lazo cerrado y estabilidad}
+
+Simulando con un retardo de Padé de orden 10 (prácticamente igual al retardo
+exacto en el rango de frecuencias de interés), los polos de lazo cerrado más
+lentos son
+\begin{equation}
+  s_{1,2} = -0{,}0333 \pm 0{,}0455\,j, \qquad
+  s_3 = -0{,}0159, \qquad s_4 = -0{,}0800,
+\end{equation}
+y el resto corresponde a la aproximación del retardo y al polo rápido de la
+planta. El par complejo queda exactamente en $s_d$. En la
+Figura~\ref{fig:ej5_lr} se muestra el nuevo lugar de raíces cerca del origen:
+la red de adelanto desplaza las ramas del polo doble hacia la izquierda, y
+ahora atraviesan la intersección entre la recta $\zeta = 0{,}591$ y la vertical
+$\sigma = -1/30$.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.7\textwidth]{Imagenes/Sim7.png}
+  \caption{Lugar de raíces con la red de adelanto (detalle cerca del origen).
+  Las estrellas marcan los polos de lazo cerrado con $K = 0{,}003985$.}
+  \label{fig:ej5_lr}
+\end{figure}
+
+Repitiendo el barrido de ganancia del punto 4 con el nuevo compensador, el
+sistema es estable para $0 < K < 0{,}00878$, por lo que el margen de ganancia
+del diseño es $0{,}00878/0{,}003985 = 2{,}2$ ($6{,}9$~dB). Es menor que el del
+punto 2 (11~dB), lo que es esperable: el lazo es más rápido y el retardo pesa
+más.
+
+\subsection*{Respuesta al escalón con un grado de libertad}
+
+Con la red de adelanto en el lazo y la referencia aplicada directamente, la
+respuesta (curva a trazos de la Figura~\ref{fig:ej5_escalon}) tiene
+$M_p = 45$\,\% y $t_s = 250$~s, aunque los polos dominantes están donde se
+pidió. Esto se explica por dos singularidades que la aproximación de segundo
+orden no tiene en cuenta:
+\begin{itemize}
+  \item El cero del compensador en $s=-0{,}01$ también es un \textbf{cero de
+        lazo cerrado}. Está más cerca del origen que los polos dominantes
+        ($\sigma = 0{,}033$), por lo que aumenta mucho el sobrepico.
+  \item El polo real $s_3 = -0{,}0159$ está cerca de ese cero, pero no lo
+        cancela. El residuo de este par polo-cero produce una cola lenta, de
+        constante de tiempo $1/0{,}0159 \approx 63$~s, que es lo que lleva
+        el tiempo de establecimiento a 250~s.
+\end{itemize}
+
+\subsection*{Limitación: no se puede con un solo grado de libertad}
+
+Este resultado no depende de la red elegida. Con realimentación unitaria, el
+error ante un escalón cumple
+\begin{equation}
+  \int_0^\infty e_{\text{escalón}}(t)\,dt
+  = \lim_{s\to 0} E_{\text{escalón}}(s)
+  = \lim_{s\to 0}\frac{1}{s}\,\frac{1}{1+L(s)}
+  = \frac{1}{K_v}
+  = e_{\text{rampa}}.
+\end{equation}
+Al tener dos integradores ($K_v = \infty$), el área bajo el error al escalón es
+\textbf{cero}. Debido al retardo, la salida medida es nula durante los primeros
+20~s, por lo que el área positiva vale al menos 20~s (y más, ya que la salida
+tarda en subir). Esa área tiene que compensarse con el área negativa del
+sobrepico. Con un sobrepico máximo del 10\,\% entre $t=20$~s y $t=120$~s, el
+área negativa que se puede acumular es menor a $0{,}1\cdot 100 = 10$~s. El
+resto debería aparecer después de los 120~s con un error de menos del
+2\,\%, lo que requiere más de 500~s de cola. En la práctica, eso es
+justamente la cola lenta que se observa en la simulación.
+
+Es decir, \textbf{con un solo grado de libertad, error nulo a la rampa,
+sobrepico del 10\,\% y $t_s = 120$~s son especificaciones incompatibles en
+presencia de un retardo de 20~s}. Con cualquier compensador de tipo 2, o se
+acepta un sobrepico grande o un establecimiento lento.
+
+\subsection*{Prefiltro sobre la referencia (dos grados de libertad)}
+
+La solución es agregar un prefiltro $F(s)$ antes de la comparación. El
+prefiltro no está dentro del lazo, por lo que no modifica los polos, la
+estabilidad ni el comportamiento ante perturbaciones. Se diseña para cancelar
+el cero de lazo cerrado en $-0{,}01$ y el polo lento en $-0{,}0159$, manteniendo
+ganancia unitaria en continua:
+\begin{equation}
+  F(s) = \frac{0{,}01}{0{,}0159}\cdot\frac{s+0{,}0159}{s+0{,}01}
+  = \frac{1+63{,}0\,s}{1+100\,s}.
+\end{equation}
+Es una red de atraso aplicada a la referencia: suaviza el escalón para que el
+lazo no tenga que reaccionar con tanta violencia. La transferencia total queda
+$F(s)\,T(s)$, y la respuesta pasa a estar dominada por el par complejo
+diseñado.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{Imagenes/Sim6.png}
+  \caption{Respuesta al escalón unitario a lazo cerrado: diseño del punto 2,
+  con red de adelanto (1 GDL) y con red de adelanto y prefiltro (2 GDL). Los
+  círculos son la simulación del caso de 2 GDL con el retardo puro exacto.}
+  \label{fig:ej5_escalon}
+\end{figure}
+
+\subsection*{Resultados}
+
+Los resultados de la simulación se resumen en la siguiente tabla. Además de la
+simulación con Padé de orden 10, el caso final se verificó simulando el lazo
+con el retardo puro exacto (un buffer de 20~s en una simulación discreta con
+paso de 1~ms), y se obtuvieron los mismos valores.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{|l|c|c|c|}
+  \hline
+  Configuración & $M_p$ & $t_p$ & $t_s$ (2\,\%) \\ \hline\hline
+  Punto 2 ($K = 0{,}0025$)                  & 40,9\,\% & 100,5~s & 238,9~s \\ \hline
+  Punto 2 + adelanto (1 GDL)                & 45,0\,\% & 76,1~s  & 249,8~s \\ \hline
+  Punto 2 + adelanto + prefiltro (2 GDL)    & \textbf{9,0\,\%} & 85,8~s & \textbf{120,7~s} \\ \hline
+  Ídem, diseñado con Padé de orden 1        & 17,4\,\% & 74,3~s  & 150,6~s \\ \hline
+\end{tabular}
+\end{center}
+
+El diseño final cumple las especificaciones: $M_p = 9{,}0$\,\% y
+$t_s = 120{,}7$~s. La pequeña diferencia con los valores teóricos se debe a
+que la respuesta no es exactamente de segundo orden, ya que quedan el retardo
+y el polo real en $-0{,}08$.
+
+La última fila muestra el mismo procedimiento con la condición de ángulo y de
+módulo evaluada sobre el modelo de Padé de orden 1 ($\phi = 8{,}49^\circ$,
+$p_c = 0{,}1273$, $K = 0{,}004609$). Al aplicarlo sobre el retardo real, el
+sobrepico llega a 17\,\% y $t_s$ a 150~s. Esto justifica haber evaluado el
+retardo en forma exacta: a la frecuencia de los polos dominantes
+($\omega_d L \approx 0{,}9$~rad), Padé de orden 1 ya no es buena aproximación
+y sobreestima la ganancia que se puede usar.
+
+Cabe aclarar que $y(t)$ es la temperatura \emph{medida}, que llega con 20~s
+de retraso respecto de la temperatura real del aire de la incubadora. La
+temperatura real se establece a los 100,7~s.
+
+\subsection*{Costo del prefiltro: seguimiento de la rampa}
+
+Por la misma identidad de áreas, el sistema completo $F(s)T(s)$ ya no puede
+tener error nulo a la rampa. El lazo sigue siendo de tipo 2, pero el
+prefiltro deforma la referencia:
+\begin{equation}
+  e_{\text{rampa}} = \lim_{s\to 0}\frac{1 - F(s)T(s)}{s}
+  = -F'(0) = \frac{1}{0{,}01} - \frac{1}{0{,}0159} = 37~\text{s},
+\end{equation}
+es decir, la salida sigue a la rampa con 37~s de atraso
+(Figura~\ref{fig:ej5_rampa}).
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{Imagenes/Sim8.png}
+  \caption{Error ante una rampa unitaria con y sin prefiltro.}
+  \label{fig:ej5_rampa}
+\end{figure}
+
+Lo diseñado en el punto 2 se conserva en el lazo: el compensador sigue
+teniendo dos integradores, el error que ve el controlador ante una rampa sigue
+siendo nulo, y el rechazo de perturbaciones (por ejemplo, la apertura de una
+puerta de la incubadora) no se modifica, porque el prefiltro está fuera del
+lazo. En la práctica, el prefiltro se aplica a los cambios de consigna
+escalonados, que son el uso normal de la incubadora. Si se quisiera seguir un
+perfil de calentamiento en rampa, puede desactivarse ($F = 1$) y se recupera
+el error nulo, a costa del sobrepico. Esta elección no es un defecto del
+diseño, sino una consecuencia de la identidad de áreas: ningún sistema lineal
+puede cumplir a la vez ambas especificaciones con este retardo.
+
+Por último, la cancelación que hace el prefiltro depende de que el modelo sea
+correcto. Si el polo $s_3$ real se aleja del valor calculado, la cancelación
+deja de ser exacta y vuelve a aparecer una cola lenta, aunque de amplitud
+pequeña, porque el par polo-cero queda cerca.
 
 \end{document}
